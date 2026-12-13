@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stay on Track</title>
+    <style>
+        :root {
+            --primario: #1e3a8a;
+            --secundario: #2563eb;
+            --fondo: #f1f5f9;
+            --tarjeta: #ffffff;
+            --texto: #0f172a;
+            --borde: #cbd5e1;
+            --verde: #15803d;
+            --amarillo: #b45309;
+            --rojo: #b91c1c;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--fondo); color: var(--texto); line-height: 1.5; }
+        header { background: var(--primario); color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        header h1 { margin: 0; font-size: 1.45rem; }
+        .subtitulo { font-size: 0.88rem; opacity: 0.9; }
+        .user-bar { display: flex; align-items: center; gap: 0.8rem; background: rgba(255,255,255,0.12); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.88rem; }
+        .db-pill { background: #0f172a; color: #38bdf8; padding: 0.2rem 0.55rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; }
+        .btn-logout { background: #dc2626; color: #fff; border: none; padding: 0.45rem 0.8rem; border-radius: 6px; cursor: pointer; font-weight: 600; width: auto; margin: 0; }
+        
+        /* Login */
+        .login-wrap { max-width: 440px; margin: 3rem auto; padding: 0 1rem; }
+        .quick-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1rem; }
+        .btn-role { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; padding: 0.5rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-top: 0; }
+        .btn-role:hover { background: #cbd5e1; }
+
+        /* Layout App */
+        main { max-width: 1280px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1.55fr; gap: 1.5rem; }
+        main.solo-lectura { grid-template-columns: 1fr; max-width: 960px; }
+        .card { background: var(--tarjeta); border-radius: 10px; padding: 1.4rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--borde); margin-bottom: 1.4rem; }
+        h2 { margin-top: 0; font-size: 1.1rem; color: var(--primario); border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+        label { display: block; font-weight: 600; margin-top: 0.75rem; font-size: 0.92rem; }
+        input[type="text"], input[type="password"], input[type="number"], select, textarea {
+            width: 100%; padding: 0.58rem; margin-top: 0.25rem; border: 1px solid var(--borde); border-radius: 6px; font-size: 0.96rem;
+        }
+        .fila-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+        .radio-group { display: flex; gap: 0.7rem; margin-top: 0.45rem; flex-wrap: wrap; }
+        .radio-option {
+            flex: 1; min-width: 110px; border: 2px solid var(--borde); border-radius: 8px; padding: 0.6rem;
+            cursor: pointer; display: flex; align-items: center; gap: 0.45rem; font-weight: 600; background: #f8fafc; font-size: 0.9rem;
+        }
+        .radio-option:has(input:checked) { border-color: var(--secundario); background: #eff6ff; color: var(--primario); }
+        button.btn-primary {
+            margin-top: 1.1rem; width: 100%; padding: 0.72rem; background: var(--secundario); color: #fff;
+            border: none; border-radius: 6px; font-size: 0.98rem; font-weight: 600; cursor: pointer;
+        }
+        button.btn-primary:hover { background: var(--primario); }
+        .btn-mini { padding: 0.3rem 0.55rem; border-radius: 5px; border: none; cursor: pointer; font-size: 0.78rem; font-weight: 600; width: auto; margin: 0 2px; }
+        .btn-edit { background: #fef3c7; color: #92400e; }
+        .btn-del { background: #fee2e2; color: #991b1b; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.88rem; }
+        th, td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; color: var(--primario); }
+        .badge { padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.78rem; display: inline-block; }
+        .riesgo-alto { background: #fee2e2; color: var(--rojo); }
+        .riesgo-moderado { background: #fef3c7; color: var(--amarillo); }
+        .sin-riesgo { background: #dcfce7; color: var(--verde); }
+        .sin-evaluar { background: #e2e8f0; color: #475569; }
+        .oculto { display: none !important; }
+        #mensaje { max-width: 1280px; margin: 1rem auto 0; padding: 0.8rem 1rem; border-radius: 6px; font-weight: 600; display: none; }
+        .alerta-info { background: #eff6ff; border-left: 4px solid var(--secundario); padding: 0.8rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.92rem; }
+        @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Stay on Track</h1>
+            <div class="subtitulo">Detección Temprana de Rezago en Lectura y Escritura (Primaria) — Equipo Model EAB</div>
+        </div>
+        <div id="barraUsuario" class="user-bar oculto">
+            <div>
+                <strong id="lblNombreUsuario"></strong><br>
+                <span>Rol: <strong id="lblRolUsuario"></strong> | MySQL: <span class="db-pill" id="lblDbUser"></span></span>
+            </div>
+            <button class="btn-logout" onclick="cerrarSesion()">Salir</button>
+        </div>
+    </header>
+
+    <div id="mensaje"></div>
+
+    <!-- PANTALLA DE LOGIN -->
+    <section id="vistaLogin" class="login-wrap">
+        <div class="card">
+            <h2>Iniciar Sesión en Stay on Track</h2>
+            <form id="formLogin">
+                <label for="loginUser">Usuario:</label>
+                <input type="text" id="loginUser" placeholder="Ej. director, maestro o padre" required>
+
+                <label for="loginPass">Contraseña:</label>
+                <input type="password" id="loginPass" placeholder="••••" required>
+
+                <button type="submit" class="btn-primary">Ingresar al Sistema</button>
+            </form>
+
+            <label style="margin-top: 1.2rem; font-size: 0.82rem; color: #475569;">Acceso rápido por perfil (Contraseña: 1234):</label>
+            <div class="quick-roles">
+                <button type="button" class="btn-role" onclick="autocompletar('padre')">Padre (Lectura)</button>
+                <button type="button" class="btn-role" onclick="autocompletar('maestro')">Maestro (Evaluar)</button>
+                <button type="button" class="btn-role" onclick="autocompletar('director')">Director (Todo)</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANEL PRINCIPAL -->
+    <main id="vistaApp" class="oculto">
+        <!-- COLUMNA IZQUIERDA -->
+        <section id="colFormularios">
+            <!-- 1. Evaluar -->
+            <div class="card" id="cardEvaluar">
+                <h2>Evaluar Desempeño del Estudiante</h2>
+                <form id="formEvaluacion">
+                    <label for="evalEstudiante">Seleccionar Estudiante:</label>
+                    <select id="evalEstudiante" required></select>
+
+                    <label>Modalidad de Evaluación:</label>
+                    <div class="radio-group" role="radiogroup">
+                        <label class="radio-option">
+                            <input type="radio" name="modalidad" value="calificaciones" checked>
+                            Calificaciones
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="modalidad" value="test">
+                            Test Diagnóstico
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="modalidad" value="ambos">
+                            Ambos
+                        </label>
+                    </div>
+
+                    <div id="bloqueCalificaciones">
+                        <label for="califLectura">Calificación Lectura (0.0 - 10.0):</label>
+                        <input type="number" id="califLectura" step="0.1" min="0" max="10" value="8.0">
+
+                        <label for="califEscritura">Calificación Escritura (0.0 - 10.0):</label>
+                        <input type="number" id="califEscritura" step="0.1" min="0" max="10" value="8.0">
+                    </div>
+
+                    <div id="bloqueTest" class="oculto">
+                        <label for="puntajeTest">Puntaje Test de Lectoescritura (0.0 - 10.0):</label>
+                        <input type="number" id="puntajeTest" step="0.1" min="0" max="10" value="7.5">
+                    </div>
+
+                    <label for="observaciones">Observaciones del Docente:</label>
+                    <textarea id="observaciones" rows="2" placeholder="Ej. Dificultad en comprensión lectora o dictado..."></textarea>
+
+                    <button type="submit" class="btn-primary">Guardar Evaluación</button>
+                </form>
+            </div>
+
+            <!-- 2. Gestión de Estudiantes -->
+            <div class="card oculto" id="cardGestionEstudiantes">
+                <h2 id="tituloFormEstudiante">Registrar Nuevo Estudiante</h2>
+                <form id="formEstudiante">
+                    <input type="hidden" id="editIdEstudiante">
+
+                    <label for="matricula">Matrícula:</label>
+                    <input type="text" id="matricula" placeholder="Dejar vacío para generar automáticamente">
+
+                    <label for="nombreEstudiante">Nombre Completo:</label>
+                    <input type="text" id="nombreEstudiante" placeholder="Nombre y apellidos" required>
+
+                    <label for="edad">Edad (años):</label>
+                    <input type="number" id="edad" min="5" max="14" value="7" required>
+
+                    <label for="grupo">Maestro Asignado (Grupo):</label>
+                    <select id="grupo" required></select>
+
+                    <button type="submit" class="btn-primary" id="btnGuardarEstudiante">Guardar Estudiante</button>
+                    <button type="button" class="btn-role oculto" id="btnCancelarEdicion" style="width:100%; margin-top:0.5rem;" onclick="cancelarEdicion()">Cancelar Edición</button>
+                </form>
+            </div>
+
+            <!-- 3. Gestión de Usuarios -->
+            <div class="card oculto" id="cardGestionUsuarios">
+                <h2>Crear Cuenta de Acceso</h2>
+                <form id="formUsuario">
+                    <label for="newUsername">Usuario de acceso:</label>
+                    <input type="text" id="newUsername" placeholder="Ej. profe_juan o tutor_sofia" required>
+
+                    <label for="newPass">Contraseña:</label>
+                    <input type="password" id="newPass" value="1234" required>
+
+                    <label for="newNombre">Nombre completo a mostrar:</label>
+                    <input type="text" id="newNombre" placeholder="Ej. Profr. Juan Pérez" required>
+
+                    <label for="newRol">Perfil / Nivel de Permisos:</label>
+                    <select id="newRol" onchange="actualizarCamposRol()">
+                        <option value="docente">Maestro (Subir evaluaciones y asignable a alumnos)</option>
+                        <option value="padre">Padre de Familia (Solo lectura)</option>
+                        <option value="admin">Director (Control total)</option>
+                    </select>
+
+                    <div id="bloqueGrupoDocente" class="fila-dos">
+                        <div>
+                            <label for="newGrado">Grado asignado:</label>
+                            <select id="newGrado">
+                                <option value="1">1° Primaria</option>
+                                <option value="2">2° Primaria</option>
+                                <option value="3">3° Primaria</option>
+                                <option value="4">4° Primaria</option>
+                                <option value="5">5° Primaria</option>
+                                <option value="6">6° Primaria</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="newSeccion">Grupo / Sección:</label>
+                            <input type="text" id="newSeccion" maxlength="1" value="A" placeholder="Ej. A, B, C">
+                        </div>
+                    </div>
+
+                    <div id="bloqueHijo" class="oculto">
+                        <label for="newHijo">Estudiante vinculado (Hijo/a):</label>
+                        <select id="newHijo"></select>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Crear Usuario</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA -->
+        <section>
+            <div id="bannerPadre" class="alerta-info oculto">
+                <strong>Portal de Consulta Familiar (Solo Lectura):</strong> Visualizando el seguimiento académico de su hijo/a.
+            </div>
+
+            <!-- Tabla de Estudiantes -->
+            <div class="card">
+                <h2 id="tituloTablaEstudiantes">Monitoreo General</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Estudiante</th>
+                            <th>Grupo</th>
+                            <th>Maestro</th>
+                            <th>Promedio</th>
+                            <th>Estatus</th>
+                            <th id="colAccionesEst" class="oculto">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEstudiantes"></tbody>
+                </table>
+            </div>
+
+            <!-- Tabla de Alertas -->
+            <div class="card">
+                <h2>Alertas Tempranas y Recomendaciones</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Modalidad</th>
+                            <th>Promedio</th>
+                            <th>Riesgo</th>
+                            <th>Acción Pedagógica Sugerida</th>
+                            <th id="colAccionesAlerta" class="oculto">Control</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaAlertas"></tbody>
+                </table>
+            </div>
+
+            <!-- Historial Detallado -->
+            <div class="card oculto" id="cardHistorialPadre">
+                <h2>Historial de Evaluaciones Aplicadas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Modalidad</th>
+                            <th>Lectura</th>
+                            <th>Escritura</th>
+                            <th>Test</th>
+                            <th>Promedio</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaHistorialPadre"></tbody>
+                </table>
+            </div>
+
+            <!-- Tabla de Usuarios -->
+            <div class="card oculto" id="cardTablaUsuarios">
+                <h2>Usuarios Registrados en el Sistema</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Asignación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaUsuarios"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+1.- Abrir el código index.html
+2.- presionar Ctrl + ñ
+3.- Una vez en la terminal pegar este código y presionar Enter
+	 C:\xampp\php\php.exe -S localhost:8000 
+4.- Encender Apache por medio de XAMPP Control Panel
+5.- Ingresar al siguiente link
+	http://localhost:8000/index.html
+6.- IMPORTANTE, la carpeta TBD debe de estar en la carpeta de XAMPP dentro del disco local C:
